@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vishal - Portfolio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --background: #0d1117;
+            --primary: #c9d1d9;
+            --secondary: #8b949e;
+            --accent: #58a6ff;
+            --green: #39d353;
+            --border: #30363d;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Fira Code', monospace;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            color: var(--primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            cursor: none;
+        }
+
+        /* Solar Background */
+        #solar-canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        #solarCanvas {
+            display: block;
+            pointer-events: all;
+        }
+
+        .content-wrapper {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Custom Cursor */
+        #cursor-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--accent);
+            border-radius: 50%;
+            position: fixed;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 9999;
+            transition: width 0.2s, height 0.2s, background-color 0.2s;
+        }
+
+        #cursor-dot.hovered {
+            width: 32px;
+            height: 32px;
+            background-color: rgba(88, 166, 255, 0.2);
+        }
+
+        /* Typography */
+        .text-secondary {
+            color: var(--secondary);
+        }
+
+        .text-primary {
+            color: var(--primary);
+        }
+
+        .text-accent {
+            color: var(--accent);
+        }
+
+        .text-green {
+            color: var(--green);
+        }
+
+        /* Glow Effect */
+        .glow {
+            box-shadow: 0 0 30px rgba(88, 166, 255, 0.6);
+        }
+
+        /* Typewriter */
+        .typewriter-cursor {
+            display: inline-block;
+            width: 10px;
+            height: 1.5em;
+            background-color: var(--accent);
+            animation: blink 0.7s infinite;
+            margin-left: 5px;
+        }
+
+        .blinking-cursor {
+            animation: blink 1s step-end infinite;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+
+        /* Reveal Animations */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s, transform 0.8s;
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Skill Bars */
+        .skill-bar-inner {
+            transition: width 1.5s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        /* Project Cards */
+        .project-card {
+            background-color: rgba(22, 27, 34, 0.8);
+            border: 1px solid var(--border);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: none;
+            backdrop-filter: blur(10px);
+        }
+
+        .project-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 0 15px var(--accent);
+        }
+
+        /* Filter Buttons */
+        .filter-btn {
+            background-color: transparent;
+            border: 1px solid var(--border);
+            color: var(--secondary);
+            padding: 8px 16px;
+            border-radius: 6px;
+            transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+            cursor: none;
+        }
+
+        .filter-btn:hover {
+            background-color: var(--border);
+            color: var(--primary);
+        }
+
+        .filter-btn.active {
+            background-color: var(--accent);
+            color: var(--background);
+            border-color: var(--accent);
+        }
+
+        /* Modal */
+        #project-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s, visibility 0.3s;
+        }
+
+        #project-modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        #project-modal {
+            background-color: #161b22;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            transform: scale(0.9);
+            transition: transform 0.3s;
+        }
+
+        #project-modal-overlay.active #project-modal {
+            transform: scale(1);
+        }
+
+        .modal-header {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #0d1117;
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+            overflow-y: auto;
+            color: var(--primary);
+        }
+
+        /* Timeline */
+        .timeline-item {
+            position: relative;
+            padding-bottom: 2rem;
+            padding-left: 2rem;
+        }
+
+        .timeline-item:before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 5px;
+            width: 1px;
+            height: 100%;
+            background: linear-gradient(to bottom, #58a6ff, #39d353, #ff7b72, #d2a8ff, #79c0ff);
+        }
+
+        .timeline-dot {
+            position: absolute;
+            left: -7px;
+            top: 5px;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background-color: var(--background);
+            border: 2px solid var(--accent);
+            transition: box-shadow 0.3s ease, transform 0.3s ease;
+        }
+
+        .timeline-item:hover .timeline-dot {
+            box-shadow: 0 0 10px var(--accent);
+            transform: scale(1.2);
+        }
+
+        /* Form */
+        .form-input {
+            background-color: rgba(1, 4, 9, 0.8);
+            border: 1px solid var(--border);
+            caret-color: var(--accent);
+            color: var(--primary);
+            backdrop-filter: blur(10px);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 5px var(--accent);
+        }
+
+        .submit-btn {
+            background-color: var(--accent);
+            transition: background-color 0.3s ease, box-shadow 0.3s ease;
+            cursor: none;
+        }
+
+        .submit-btn:hover {
+            background-color: #79c0ff;
+            box-shadow: 0 0 10px #79c0ff;
+        }
+
+        .success-message {
+            display: none;
+            background-color: #161b22;
+            border: 1px solid #238636;
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            margin-top: 1rem;
+            text-align: center;
+        }
+
+        /* Hero Section Styles */
+        .hero-name {
+            font-size: 4rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, #58a6ff, #79c0ff, #a5d6ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 30px rgba(88, 166, 255, 0.5);
+            margin-bottom: 1rem;
+            letter-spacing: 2px;
+        }
+
+        .hero-subtitle {
+            font-size: 1.5rem;
+            color: var(--secondary);
+            margin-bottom: 2rem;
+            font-weight: 300;
+        }
+
+        .hero-intro {
+            font-size: 1.2rem;
+            max-width: 600px;
+            margin: 0 auto 2rem;
+            line-height: 1.6;
+            color: var(--primary);
+        }
+
+        .hero-highlight {
+            color: var(--accent);
+            font-weight: 500;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 2rem;
+        }
+
+        .hero-btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 6px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            cursor: none;
+        }
+
+        .btn-primary {
+            background-color: var(--accent);
+            color: var(--background);
+        }
+
+        .btn-primary:hover {
+            background-color: #79c0ff;
+            box-shadow: 0 0 15px rgba(88, 166, 255, 0.5);
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            border: 1px solid var(--accent);
+            color: var(--accent);
+        }
+
+        .btn-secondary:hover {
+            background-color: rgba(88, 166, 255, 0.1);
+            box-shadow: 0 0 15px rgba(88, 166, 255, 0.3);
+        }
+
+        /* Skill Bar Colors */
+        .skill-html .skill-bar-inner {
+            background: linear-gradient(90deg, #E34F26, #FF6B35);
+        }
+
+        .skill-css .skill-bar-inner {
+            background: linear-gradient(90deg, #1572B6, #3399FF);
+        }
+
+        .skill-js .skill-bar-inner {
+            background: linear-gradient(90deg, #F7DF1E, #FFEB3B);
+        }
+
+        .skill-react .skill-bar-inner {
+            background: linear-gradient(90deg, #61DAFB, #87E3FF);
+        }
+
+        /* Animated Skill Bars */
+        .skill-bar-inner {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .skill-bar-inner::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        /* Profile Image Styles */
+        .profile-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+            transition: transform 0.3s ease;
+        }
+
+        .profile-image:hover {
+            transform: scale(1.05);
+        }
+
+        @media (max-width: 768px) {
+            .terminal-card {
+                width: 90% !important;
+                left: 5% !important;
+            }
+            
+            .hero-name {
+                font-size: 2.5rem;
+            }
+            
+            .hero-subtitle {
+                font-size: 1.2rem;
+            }
+            
+            .hero-intro {
+                font-size: 1rem;
+            }
+            
+            .hero-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+
+<body class="overflow-x-hidden">
+
+    <!-- Solar System Background -->
+    <div id="solar-canvas-container">
+        <canvas id="solarCanvas"></canvas>
+    </div>
+
+    <!-- Custom Cursor -->
+    <div id="cursor-dot"></div>
+
+    <!-- Content Wrapper -->
+    <div class="content-wrapper">
+
+        <!-- Header -->
+        <header class="fixed top-0 left-0 right-0 z-50 bg-opacity-50 backdrop-blur-md border-b border-gray-800">
+            <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+                <a href="#" class="text-2xl font-bold text-white"><< VISHAL /></a>
+                <div class="hidden md:flex space-x-8">
+                    <a href="#about" class="hover:text-accent transition-colors">/about</a>
+                    <a href="#portfolio" class="hover:text-accent transition-colors">/portfolio</a>
+                    <a href="#experience" class="hover:text-accent transition-colors">/experience</a>
+                    <a href="#contact" class="hover:text-accent transition-colors">/contact</a>
+                </div>
+                <button id="mobile-menu-btn" class="md:hidden text-2xl">
+                    ☰
+                </button>
+            </nav>
+            <div id="mobile-menu" class="hidden md:hidden bg-gray-900 bg-opacity-90">
+                <a href="#about" class="block py-2 px-4 text-sm hover:bg-gray-700">/about</a>
+                <a href="#portfolio" class="block py-2 px-4 text-sm hover:bg-gray-700">/portfolio</a>
+                <a href="#experience" class="block py-2 px-4 text-sm hover:bg-gray-700">/experience</a>
+                <a href="#contact" class="block py-2 px-4 text-sm hover:bg-gray-700">/contact</a>
+            </div>
+        </header>
+
+        <!-- Hero Section -->
+        <section id="hero" class="h-screen relative overflow-hidden flex items-center justify-center">
+            <div class="text-center px-6 z-10">
+                <h1 class="hero-name">VISHAL V</h1>
+                <p class="hero-subtitle">Frontend Developer & Creative Coder</p>
+                <div class="hero-intro">
+                    <p>I craft <span class="hero-highlight">responsive</span>, <span class="hero-highlight">interactive</span>, and <span class="hero-highlight">user-friendly</span> web experiences</p>
+                    <p>with a passion for clean code and modern design.</p>
+                </div>
+                <div class="hero-buttons">
+                    <a href="#portfolio" class="hero-btn btn-primary">View My Work</a>
+                    <a href="#contact" class="hero-btn btn-secondary">Get In Touch</a>
+                </div>
+            </div>
+            
+            <div class="terminal-card absolute bottom-8 left-8 w-[420px] bg-[#0d1117] border border-gray-700 rounded-xl shadow-2xl z-10">
+                <div class="flex items-center gap-2 px-3 py-2 border-b border-gray-700 bg-[#161b22] rounded-t-xl">
+                    <span class="w-3 h-3 rounded-full bg-red-500"></span>
+                    <span class="w-3 h-3 rounded-full bg-yellow-500"></span>
+                    <span class="w-3 h-3 rounded-full bg-green-500"></span>
+                    <span class="ml-4 text-gray-400 text-sm font-mono">terminal</span>
+                </div>
+                <div class="p-4 font-mono text-green-400 text-sm leading-relaxed">
+                    <p>$ Hello, I am <span class="text-accent">Vishal</span></p>
+                    <p>$ I am a <span id="typewriter"></span><span class="typewriter-cursor">|</span></p>
+                    <p>$ View my work 👇</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- About Section -->
+        <section id="about" class="py-20 reveal">
+            <div class="container mx-auto px-6">
+                <h2 class="text-3xl font-bold text-center mb-12"><span class="text-accent">01.</span> About Me</h2>
+                <div class="flex flex-col md:flex-row items-center gap-12">
+                    <div class="md:w-1/3 flex justify-center">
+                        <div class="relative w-64 h-64">
+                            <!-- Profile Image -->
+                            <img src="assets/image.png" 
+                                 alt="image" 
+                                 class="profile-image border-4 border-accent"
+                                 onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjU2IiBoZWlnaHQ9IjI1NiIgdmlld0JveD0iMCAwIDI1NiAyNTYiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIyNTYiIGhlaWdodD0iMjU2IiByeD0iMTI4IiBmaWxsPSIjMzhiZGY0Ii8+Cjx0ZXh0IHg9IjEyOCIgeT0iMTQwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSJ3aGl0ZSIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9Ijk2IiBmb250LXdlaWdodD0iYm9sZCI+VlY8L3RleHQ+Cjwvc3ZnPgo='">
+                            <div class="absolute inset-0 rounded-full glow opacity-75"></div>
+                        </div>
+                    </div>
+                    <div class="md:w-2/3">
+                        <div class="bg-[#010409] border border-gray-800 rounded-lg p-6">
+                            <div class="flex items-center mb-4">
+                                <span class="h-3 w-3 bg-red-500 rounded-full mr-2"></span>
+                                <span class="h-3 w-3 bg-yellow-500 rounded-full mr-2"></span>
+                                <span class="h-3 w-3 bg-green-500 rounded-full"></span>
+                            </div>
+                            <p class="text-secondary mb-4">> vishal@portfolio:~$ cat ./bio.txt</p>
+                            <p class="text-primary leading-relaxed">
+                                I am a passionate web developer with hands-on experience gained through multiple internships, working on responsive, interactive, and user-friendly web projects. 
+                                I have a strong foundation in HTML, CSS, JavaScript, and React, and I am currently expanding my skills by learning React Native for mobile app development.<br><br>
+                                I am a quick learner, adaptable team player, and have strong analytical and problem-solving abilities. Committed to continuous learning and staying updated with emerging web technologies, 
+                                I strive to deliver high-quality solutions and contribute effectively to innovative projects. My goal is to build web experiences that are not only functional but also visually engaging and impactful.<br><br>
+                                Let's connect! Check out my <a href="https://www.linkedin.com/in/vishal-v-27088422a/" target="_blank" class="underline text-accent">LinkedIn</a> or explore my projects on <a href="https://github.com/VISHALVKY" target="_blank" class="underline text-accent">GitHub</a>.
+                            </p>
+                            <p class="text-secondary mt-4">> <span class="blinking-cursor">_</span></p>
+                        </div>
+                        <div class="mt-8">
+                            <h3 class="text-2xl font-semibold mb-4">My Skills</h3>
+                            <div class="space-y-4">
+                                <div class="skill skill-html">
+                                    <p class="flex justify-between mb-1"><span>HTML</span><span>95%</span></p>
+                                    <div class="w-full bg-gray-700 rounded-full h-2.5">
+                                        <div class="h-2.5 rounded-full skill-bar-inner" style="width: 0%" data-width="95%"></div>
+                                    </div>
+                                </div>
+                                <div class="skill skill-css">
+                                    <p class="flex justify-between mb-1"><span>CSS</span><span>90%</span></p>
+                                    <div class="w-full bg-gray-700 rounded-full h-2.5">
+                                        <div class="h-2.5 rounded-full skill-bar-inner" style="width: 0%" data-width="90%"></div>
+                                    </div>
+                                </div>
+                                <div class="skill skill-js">
+                                    <p class="flex justify-between mb-1"><span>JavaScript</span><span>85%</span></p>
+                                    <div class="w-full bg-gray-700 rounded-full h-2.5">
+                                        <div class="h-2.5 rounded-full skill-bar-inner" style="width: 0%" data-width="85%"></div>
+                                    </div>
+                                </div>
+                                <div class="skill skill-react">
+                                    <p class="flex justify-between mb-1"><span>React</span><span>80%</span></p>
+                                    <div class="w-full bg-gray-700 rounded-full h-2.5">
+                                        <div class="h-2.5 rounded-full skill-bar-inner" style="width: 0%" data-width="80%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Portfolio Section -->
+        <section id="portfolio" class="py-20 reveal">
+            <div class="container mx-auto px-6">
+                <h2 class="text-3xl font-bold text-center mb-12"><span class="text-accent">02.</span> My Portfolio</h2>
+                <div class="flex justify-center mb-8 space-x-2 md:space-x-4 flex-wrap gap-2">
+                    <button class="filter-btn active" data-filter="all">All</button>
+                    <button class="filter-btn" data-filter="frontend">Frontend</button>
+                    <button class="filter-btn" data-filter="fullstack">Full Stack</button>
+                </div>
+                <div id="portfolio-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <!-- Projects injected by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Experience Section -->
+        <section id="experience" class="py-20 reveal">
+            <div class="container mx-auto px-6">
+                <h2 class="text-3xl font-bold text-center mb-12"><span class="text-accent">03.</span> My Experience</h2>
+                <div id="experience-container" class="relative max-w-3xl mx-auto">
+                    <!-- Experience items injected by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact Section -->
+        <section id="contact" class="py-20 reveal">
+            <div class="container mx-auto px-6 max-w-2xl">
+                <h2 class="text-3xl font-bold text-center mb-12"><span class="text-accent">04.</span> Get In Touch</h2>
+                <div class="bg-[#161b22] border border-gray-800 rounded-lg p-8">
+                    <div class="flex items-center mb-4">
+                        <span class="h-3 w-3 bg-red-500 rounded-full mr-2"></span>
+                        <span class="h-3 w-3 bg-yellow-500 rounded-full mr-2"></span>
+                        <span class="h-3 w-3 bg-green-500 rounded-full"></span>
+                    </div>
+                    
+                    <form id="contactForm" action="https://api.web3forms.com/submit" method="POST">
+                        <input type="hidden" name="access_key" value="00929bf3-9d5a-4d31-aeeb-cf7d5c706b7f">
+                        
+                        <div class="mb-4">
+                            <label for="name" class="block mb-2 text-secondary">> Name:</label>
+                            <input type="text" id="name" name="name" class="w-full p-2 rounded-md form-input" required>
+                        </div>
+                        <div class="mb-4">
+                            <label for="email" class="block mb-2 text-secondary">> Email:</label>
+                            <input type="email" id="email" name="email" class="w-full p-2 rounded-md form-input" required>
+                        </div>
+                        <div class="mb-4">
+                            <label for="message" class="block mb-2 text-secondary">> Message:</label>
+                            <textarea id="message" name="message" rows="4" class="w-full p-2 rounded-md form-input" required></textarea>
+                        </div>
+                        
+                        <button type="submit" class="w-full py-2 px-4 rounded-md text-white font-bold submit-btn">
+                            SEND MESSAGE
+                        </button>
+                    </form>
+                    
+                    <div id="successMessage" class="success-message">
+                        <div class="text-green text-4xl mb-2">✓</div>
+                        <h3 class="text-xl font-bold text-white mb-2">Message Sent Successfully!</h3>
+                        <p class="text-secondary">Thank you for reaching out. I'll get back to you soon.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Project Modal -->
+        <div id="project-modal-overlay">
+            <div id="project-modal">
+                <div class="modal-header">
+                    <div class="flex items-center">
+                        <span class="h-3 w-3 bg-red-500 rounded-full mr-2"></span>
+                        <span class="h-3 w-3 bg-yellow-500 rounded-full mr-2"></span>
+                        <span class="h-3 w-3 bg-green-500 rounded-full"></span>
+                    </div>
+                    <button id="modal-close-btn" class="text-2xl text-white cursor-none">×</button>
+                </div>
+                <div class="modal-body">
+                    <!-- Content injected by JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="py-6 text-center text-secondary border-t border-gray-800">
+            <p>© 2025 Vishal. Designed & Built By Vishal ❤️</p>
+        </footer>
+
+    </div>
+
+    <script>
+        // ===== DIAGONAL SOLAR SYSTEM BACKGROUND =====
+        const canvas = document.getElementById('solarCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const icons = [
+            { class: "fab fa-html5", color: "#E34F26" },
+            { class: "fab fa-css3-alt", color: "#1572B6" },
+            { class: "fab fa-js-square", color: "#F7DF1E" },
+            { class: "fab fa-python", color: "#3776AB" },
+            { class: "fab fa-java", color: "#007396" },
+            { class: "fab fa-react", color: "#61DAFB" },
+            { class: "fab fa-node-js", color: "#339933" },
+            { class: "fab fa-git-alt", color: "#F05032" },
+            { class: "fab fa-docker", color: "#2496ED" },
+            { class: "fab fa-aws", color: "#FF9900" },
+            { class: "fab fa-linux", color: "#FCC624" },
+            { class: "fab fa-windows", color: "#0078D6" }
+        ];
+
+        // Create icon elements to get their actual text content
+        const iconMap = {};
+        icons.forEach(icon => {
+            const temp = document.createElement('i');
+            temp.className = icon.class;
+            document.body.appendChild(temp);
+            const computedStyle = window.getComputedStyle(temp, ':before');
+            const content = computedStyle.content;
+            iconMap[icon.class] = content.replace(/"/g, '');
+            document.body.removeChild(temp);
+        });
+
+        // Center point for diagonal orbits
+        const center = { x: canvas.width / 2, y: canvas.height / 2 };
+        let particles = [];
+        const orbitCount = 6;
+        const particlesPerOrbit = 8;
+        const mouse = { x: center.x, y: center.y, radius: 150, pulseRadius: 0, pulsing: false };
+        
+        // Diagonal tilt angle (in radians) - 30 degrees
+        const tiltAngle = Math.PI / 6;
+
+        function initParticles() {
+            particles = [];
+            
+            for (let orbit = 0; orbit < orbitCount; orbit++) {
+                const orbitRadius = 150 + orbit * 120;
+                // Each orbit has same speed for perfect rotation
+                const orbitSpeed = 0.0004;
+                
+                for (let i = 0; i < particlesPerOrbit; i++) {
+                    // Evenly distribute particles around orbit to prevent overlap
+                    const angle = (i / particlesPerOrbit) * Math.PI * 2;
+                    const icon = icons[(orbit * particlesPerOrbit + i) % icons.length];
+                    
+                    particles.push({
+                        orbitRadius, 
+                        angle,
+                        speed: orbitSpeed,
+                        size: 22 + Math.random() * 10,
+                        icon: iconMap[icon.class],
+                        color: icon.color,
+                        orbitIndex: orbit,
+                        particleIndex: i
+                    });
+                }
+            }
+        }
+
+        function drawParticle(particle) {
+            // Calculate position on circular orbit
+            const x = Math.cos(particle.angle) * particle.orbitRadius;
+            const y = Math.sin(particle.angle) * particle.orbitRadius;
+            
+            // Apply rotation and diagonal positioning
+            const rotatedX = x * Math.cos(tiltAngle) - y * Math.sin(tiltAngle);
+            const rotatedY = x * Math.sin(tiltAngle) + y * Math.cos(tiltAngle);
+            
+            const finalX = center.x + rotatedX;
+            const finalY = center.y + rotatedY;
+            
+            const dx = mouse.x - finalX, dy = mouse.y - finalY;
+            const distance = Math.sqrt(dx * dx + dy * dy);
+            
+            ctx.save();
+            if (distance < mouse.radius) {
+                const force = (mouse.radius - distance) / mouse.radius;
+                const angle = Math.atan2(dy, dx);
+                ctx.translate(finalX + Math.cos(angle + Math.PI) * force * 10, finalY + Math.sin(angle + Math.PI) * force * 10);
+                ctx.shadowBlur = 15;
+            } else {
+                ctx.translate(finalX, finalY);
+                ctx.shadowBlur = 10;
+            }
+            ctx.shadowColor = particle.color;
+            ctx.fillStyle = particle.color;
+            ctx.font = `${particle.size}px "Font Awesome 6 Brands"`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(particle.icon, 0, 0);
+            ctx.restore();
+        }
+
+        function drawOrbits() {
+            ctx.save();
+            ctx.translate(center.x, center.y);
+            ctx.rotate(tiltAngle);
+            
+            for (let orbit = 0; orbit < orbitCount; orbit++) {
+                const orbitRadius = 150 + orbit * 120;
+                
+                ctx.beginPath();
+                ctx.arc(0, 0, orbitRadius, 0, Math.PI * 2);
+                ctx.strokeStyle = `rgba(100, 100, 255, ${0.1 + orbit * 0.05})`;
+                ctx.lineWidth = 1;
+                ctx.stroke();
+            }
+            
+            ctx.restore();
+        }
+
+        function drawSun() {
+            const gradient = ctx.createRadialGradient(center.x, center.y, 0, center.x, center.y, 80);
+            gradient.addColorStop(0, '#FFFF00');
+            gradient.addColorStop(0.7, '#FFA500');
+            gradient.addColorStop(1, 'rgba(255, 100, 0, 0)');
+            ctx.shadowColor = '#FFA500';
+            ctx.shadowBlur = 70;
+            ctx.beginPath();
+            ctx.arc(center.x, center.y, 80, 0, Math.PI * 2);
+            ctx.fillStyle = gradient;
+            ctx.fill();
+            ctx.shadowBlur = 0;
+        }
+
+        function drawMousePulse() {
+            if (mouse.pulsing) {
+                ctx.beginPath();
+                ctx.arc(mouse.x, mouse.y, mouse.pulseRadius, 0, Math.PI * 2);
+                ctx.strokeStyle = `rgba(100, 200, 255, ${1 - mouse.pulseRadius / 200})`;
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                mouse.pulseRadius += 3;
+                if (mouse.pulseRadius > 200) {
+                    mouse.pulsing = false;
+                    mouse.pulseRadius = 0;
+                }
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            drawOrbits();
+            
+            // Update and draw particles - perfect rotation
+            particles.forEach(p => { 
+                p.angle += p.speed;
+                drawParticle(p); 
+            });
+            
+            drawSun();
+            drawMousePulse();
+            requestAnimationFrame(animate);
+        }
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            center.x = canvas.width / 2;
+            center.y = canvas.height / 2;
+        });
+
+        canvas.addEventListener('mousemove', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; });
+        canvas.addEventListener('click', () => { mouse.pulsing = true; mouse.pulseRadius = 0; });
+
+        initParticles();
+        animate();
+
+        // ===== CUSTOM CURSOR =====
+        const cursorDot = document.getElementById('cursor-dot');
+        document.addEventListener('mousemove', (e) => {
+            cursorDot.style.left = e.clientX + 'px';
+            cursorDot.style.top = e.clientY + 'px';
+        });
+
+        function updateInteractiveElements() {
+            document.querySelectorAll('a, button, .project-card, input, textarea').forEach(el => {
+                el.addEventListener('mouseenter', () => cursorDot.classList.add('hovered'));
+                el.addEventListener('mouseleave', () => cursorDot.classList.remove('hovered'));
+            });
+        }
+        updateInteractiveElements();
+
+        // ===== TYPEWRITER EFFECT =====
+        const typewriterElement = document.getElementById('typewriter');
+        const roles = ['Frontend Developer', 'Immediate joiner', 'Quick learner'];
+        let roleIndex = 0, charIndex = 0, isDeleting = false;
+
+        function type() {
+            const currentRole = roles[roleIndex];
+            typewriterElement.textContent = isDeleting 
+                ? currentRole.substring(0, charIndex - 1) 
+                : currentRole.substring(0, charIndex + 1);
+            
+            isDeleting ? charIndex-- : charIndex++;
+
+            if (!isDeleting && charIndex === currentRole.length) {
+                setTimeout(() => isDeleting = true, 2000);
+            } else if (isDeleting && charIndex === 0) {
+                isDeleting = false;
+                roleIndex = (roleIndex + 1) % roles.length;
+            }
+            setTimeout(type, isDeleting ? 100 : 200);
+        }
+        type();
+
+        // ===== REVEAL ANIMATIONS =====
+        const reveals = document.querySelectorAll('.reveal');
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    revealObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1 });
+        reveals.forEach(el => revealObserver.observe(el));
+
+        // ===== SKILL BARS ANIMATION =====
+        const skillsSection = document.querySelector('#about');
+        const skillBars = document.querySelectorAll('.skill-bar-inner');
+        const skillObserver = new IntersectionObserver((entries) => {
+            if (entries[0].isIntersecting) {
+                skillBars.forEach((bar, index) => {
+                    setTimeout(() => {
+                        bar.style.width = bar.getAttribute('data-width');
+                    }, index * 150);
+                });
+                skillObserver.unobserve(skillsSection);
+            }
+        }, { threshold: 0.5 });
+        skillObserver.observe(skillsSection);
+
+        // ===== PORTFOLIO PROJECTS =====
+        const projects = [
+            { id: 0, title: "Amazon Clone", category: "frontend", description: "An Amazon clone using HTML and CSS replicates the layout and design of Amazon's website, including its homepage, product listings, and navigation", tech: ["HTML", "CSS"], link: "https://amazone-cloneapp.netlify.app/" },
+            { id: 1, title: "Budget Planner", category: "frontend", description: "A React-based budget planner helps manage finances with real-time tracking of income, expenses, and savings goals through interactive visualizations.", tech: ["React", "Tailwind"], link: "https://budgetplanner-react.netlify.app/" },
+            { id: 2, title: "Chat Bot", category: "frontend", description: "Created a chatbot using the Gemini API designed to engage answer user queries, and deliver personalized responses with advanced AI-driven interactions.", tech: ["React", "API", "Gemini"], link: "https://chatbot-omega-dun.vercel.app/" },
+            { id: 3, title: "Color Generator", category: "frontend", description: "A color generator using React is a web app that creates random colors or specific color schemes, offering an interactive user interface.", tech: ["React"], link: "https://color-generators-react.vercel.app/" },
+            { id: 4, title: "E-Commerce Website", category: "frontend", description: "Easy Buy – Developed a modern and responsive eCommerce website showcasing products with interactive layouts, smooth navigation, and compelling visuals using HTML, CSS, and JavaScript.", tech: ["HTML", "CSS", "JavaScript"], link: "https://orinson-task-3.vercel.app/" },
+            { id: 5, title: "E-Commerce Website", category: "frontend", description: "Shop Easy – Built a visually appealing and mobile-friendly eCommerce website featuring interactive product displays and seamless user experience using HTML, CSS, and JavaScript.", tech: ["HTML", "CSS", "JavaScript"], link: "https://ecommerce-landing-page-lime.vercel.app/" },
+            { id: 6, title: "Flipkart Clone", category: "frontend", description: "Developed a Flipkart clone using HTML, CSS, and JavaScript, replicating the e-commerce platform's UI for enhanced user interaction.", tech: ["HTML", "CSS", "JavaScript"], link: "https://flipkart-clone-henna-one.vercel.app/" },
+            { id: 7, title: "Image Generator", category: "frontend", description: "An image generator using the Unsplash API is a React app that fetches and displays high-quality images based on user-defined search terms or categories.", tech: ["React", "UnsplashAPI"], link: "https://imagify-self.vercel.app/" },
+            { id: 8, title: "LinkedIn Clone", category: "fullstack", description: "Built a professional networking platform using the MERN stack featuring user authentication, post creation, profile management, and real-time updates to replicate LinkedIn's core functionalities.", tech: ["MongoDB", "Express.js", "React", "Node"], link: "https://mern-linkedin-clone.onrender.com/" },
+            { id: 9, title: "Notes App", category: "frontend", description: "Developed a Notes App using React.js, allowing users to seamlessly create, edit, and delete notes. Features a user-friendly interface with responsive design.", tech: ["React"], link: "https://note-app-flame-phi.vercel.app/" },
+            { id: 10, title: "Netflix Clone", category: "fullstack", description: "Built a full-stack streaming platform using the MERN stack with JWT authentication, dynamic movie listings, and responsive UI. Integrated APIs for video content, implemented user profiles, and optimized for seamless playback experience.", tech: ["MongoDB", "Express.js", "React", "Node"], link: "https://mern-netflix-clone-v4ae.onrender.com/" },
+            { id: 11, title: "Number to Word converter", category: "frontend", description: "Developed a React-based tool that seamlessly converts numeric inputs into words, featuring real-time updates, validation, and a user-friendly responsive design.", tech: ["React"], link: "https://num2word-converter.vercel.app/" },
+            { id: 12, title: "Restaurant Page", category: "frontend", description: "Tasty Resto – Developed an elegant and responsive restaurant website showcasing menus, location info, and interactive features to deliver a smooth and engaging dining experience online.", tech: ["HTML", "CSS", "JavaScript"], link: "https://orinson-task-1.vercel.app/" },
+            { id: 13, title: "Stack Overflow Clone", category: "fullstack", description: "Developed a Stack Overflow clone using the MERN stack, featuring user authentication, question posting, answer submissions, and upvoting for a dynamic Q&A experience.", tech: ["MongoDB", "Express.js", "React", "Node"], link: "https://cloned-stack-overflow.netlify.app/" },
+            { id: 14, title: "X Clone", category: "fullstack", description: "Built a MERN stack clone of X (formerly Twitter), featuring user authentication, post creation, real-time updates, and interactive features like likes, comments, and follows.", tech: ["MongoDB", "Express.js", "React", "Node"], link: "https://mern-x-clone.onrender.com/" },
+            { id: 15, title: "Youtube Clone", category: "frontend", description: "Created a YouTube clone using HTML, CSS, and JavaScript, featuring video display, search functionality, and a responsive layout for an enhanced user experience.", tech: ["HTML", "CSS", "JavaScript"], link: "https://youtube-clone-gilt-theta.vercel.app/" }
+        ];
+
+        const portfolioGrid = document.getElementById('portfolio-grid');
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const modalOverlay = document.getElementById('project-modal-overlay');
+        const modalBody = document.querySelector('.modal-body');
+
+        function displayProjects(filter) {
+            portfolioGrid.innerHTML = "";
+            const filteredProjects = filter === "all" ? projects : projects.filter(p => p.category === filter);
+
+            filteredProjects.forEach(project => {
+                const projectCard = `
+                    <div class="project-card rounded-lg overflow-hidden" data-id="${project.id}">
+                        <div class="p-6">
+                            <h3 class="text-xl font-bold mb-2 text-accent">${project.title}</h3>
+                            <p class="text-secondary mb-4">${project.description.substring(0, 80)}...</p>
+                            <div class="flex flex-wrap gap-2 mb-4">
+                                ${project.tech.map(t => `<span class="bg-gray-700 text-xs font-semibold px-2.5 py-0.5 rounded">${t}</span>`).join("")}
+                            </div>
+                            <span class="text-green hover:underline cursor-pointer view-details">View Details →</span>
+                        </div>
+                    </div>
+                `;
+                portfolioGrid.innerHTML += projectCard;
+            });
+
+            document.querySelectorAll('.project-card .view-details').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const projectId = e.target.closest('.project-card').dataset.id;
+                    openModal(projectId);
+                });
+            });
+            updateInteractiveElements();
+        }
+
+        function openModal(projectId) {
+            const project = projects.find(p => p.id == projectId);
+            if (!project) return;
+            
+            modalBody.innerHTML = `
+                <h3 class="text-2xl font-bold mb-4 text-accent">${project.title}</h3>
+                <p class="text-primary mb-4 leading-relaxed">${project.description}</p>
+                <div class="flex flex-wrap gap-2 mb-4">
+                    ${project.tech.map(t => `<span class="bg-gray-700 text-sm font-semibold px-3 py-1 rounded">${t}</span>`).join("")}
+                </div>
+                ${project.link ? `<a href="${project.link}" target="_blank" class="inline-block mt-4 px-6 py-2 bg-green text-white rounded-lg hover:opacity-80 transition">Visit Website →</a>` : ''}
+            `;
+            modalOverlay.classList.add('active');
+        }
+
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                displayProjects(btn.dataset.filter);
+            });
+        });
+
+        document.getElementById('modal-close-btn').addEventListener('click', () => {
+            modalOverlay.classList.remove('active');
+        });
+
+        modalOverlay.addEventListener('click', (e) => {
+            if (e.target === modalOverlay) modalOverlay.classList.remove('active');
+        });
+
+        displayProjects('all');
+
+        // ===== EXPERIENCE TIMELINE =====
+        const experiences = [
+            { date: "Sep 2024 - Oct 2024", role: "Web Development Intern", company: "NullClass Edtech Private Limited", description: "(1-Month Virtual Internship) – Gained hands-on experience in web development using HTML, CSS, JavaScript, and React by building responsive web interfaces, enhancing user experience, and collaborating on real-world projects to improve overall performance and design consistency." },
+            { date: "Aug 2024 - Sep 2024", role: "Web Developer Intern", company: "Orinson Technologies", description: "(1-Month Virtual Internship) – Gained experience in web development using HTML, CSS, JavaScript, and React by developing responsive, user-friendly web interfaces and collaborating on live projects to enhance functionality, performance, and overall user experience." },
+            { date: "Aug 1 2024 - Aug 31 2024", role: "Web Development and Designing Intern", company: "Internpedia", description: "(1-Month Virtual Internship) – Assisted in developing responsive web pages using HTML, CSS, JavaScript, and React, improved UI components for better usability and design consistency, and collaborated with the team on real-time projects to enhance overall website performance." },
+            { date: "Jul 8 2024 - Jul 22 2024", role: "Frontend Developer Intern", company: "Volbit", description: "(2-Weeks Virtual Internship) – Contributed to frontend development using HTML, CSS, and JavaScript by designing responsive web layouts, enhancing user interface elements, and gaining practical experience working on short-term live projects." },
+            { date: "Jun 2024 - Jul 2024", role: "Web Developer Intern", company: "CipherByte Technologies", description: "(1-Month Virtual Internship) – Worked on web development using HTML, CSS, JavaScript, and React, building responsive web interfaces, improving UI/UX design, and collaborating on live projects to enhance website functionality and performance." }
+        ];
+
+        const experienceContainer = document.getElementById('experience-container');
+        experiences.forEach(exp => {
+            const item = `
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <p class="text-sm text-secondary mb-1">${exp.date}</p>
+                    <h3 class="text-xl font-bold text-accent">${exp.role}</h3>
+                    <p class="font-semibold mb-2">${exp.company}</p>
+                    <p class="text-primary">${exp.description}</p>
+                </div>
+            `;
+            experienceContainer.innerHTML += item;
+        });
+
+        // ===== MOBILE MENU =====
+        document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        });
+
+        // ===== SMOOTH SCROLLING =====
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth' });
+                    document.getElementById('mobile-menu').classList.add('hidden');
+                }
+            });
+        });
+
+        // ===== CONTACT FORM =====
+        const contactForm = document.getElementById('contactForm');
+        const successMessage = document.getElementById('successMessage');
+
+        contactForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(contactForm);
+            const submitBtn = contactForm.querySelector('button[type="submit"]');
+            
+            submitBtn.textContent = 'SENDING...';
+            submitBtn.disabled = true;
+
+            try {
+                const response = await fetch(contactForm.action, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    successMessage.style.display = 'block';
+                    contactForm.reset();
+                    setTimeout(() => {
+                        successMessage.style.display = 'none';
+                    }, 5000);
+                } else {
+                    alert('There was an error sending your message. Please try again.');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('There was an error sending your message. Please try again.');
+            } finally {
+                submitBtn.textContent = 'SEND MESSAGE';
+                submitBtn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
